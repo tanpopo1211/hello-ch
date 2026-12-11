@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掲示板</title>
+    <link rel="stylesheet" href="css/test.css">
+</head>
+<body onload="showUserId()">
+    <h1>簡易掲示板</h1>
+
+    <p>ユーザID: <span id="userId"></span></p>
+
+    <div id="postList">
+        <input id="title" placeholder="タイトル">
+    
+        <textarea id="content" rows="4" placeholder="内容"></textarea>
+    
+        <button onclick="addPost()">投稿</button>
+    
+        <!--手動取得-->
+        <button onclick="loadPosts()">更新</button>
+    
+        <div id="posts">
+            <!--post-->
+        </div>        
+    </div>
+
+    <div id="postView" style="display: none;">
+        <button onclick="backToList()">戻る</button>
+        
+        <div id="chatContainer">
+            <div id="messages">
+                <!---->
+            </div>
+
+            <div id="inputArea">
+                <textarea id="message"></textarea>
+                <button onclick="sendPost()">送信</button>
+            </div>
+        </div>
+    </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/test.js"></script>
+<script>
+    let socket = io({
+        auth: {
+            userId: getUserId()
+        }
+    });
+    
+    loadPosts();
+    
+    // 自動取得
+    socket.on("newPost", (post) => {
+        loadPosts();
+    });
+
+</script>
+</body>
