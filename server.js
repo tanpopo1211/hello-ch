@@ -8,7 +8,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const port = 3000;
-const FILE = "posts.json";
+const FILE = "messages.json";
 
 app.use(express.json());
 app.use(express.static("public"));
@@ -16,45 +16,60 @@ app.use(express.static("public"));
 
 // socket.io
 io.on("connection", (socket) => {
-    const userId = socket.handshake.auth.userId;
-
-    console.log("接続", userId);
-
+    // const userId = socket.handshake.auth.userId;
+    console.log("接続", /*userId*/);
     socket.on("disconnect", () => {
-        console.log("切断", userId);
+        console.log("切断", /*userId*/);
     });
 });
 
 
-// /public/js/test.js/loadPosts
-app.get("/posts", (req, res) => {
-    const posts = JSON.parse(fs.readFileSync(FILE));
-    res.json(posts);
+
+app.get("/messages", (req, res) => {
+    if(!fs.existsSync(FILE)) {
+        return res.json([])
+    }
+
+    const message = JSON.parse(
+        fs.readFileSync(FILE, "utf8")
+    )
+
+    res.json(message)
 })
 
-// /public/js/test.js/addPost
-app.post("/posts", (req, res) => {
-    const posts = JSON.parse(fs.readFileSync(FILE));
+app.post("/message", (req, res) => {
+    const { text } = req.body
 
-    const newPost = {
-        userId: req.body.userId,
-        title: req.body.title,
-        content: req.body.content,
-        createdAt: new Date().toISOString()
-    };
+    if(!text.trim()) {
+        console.log("不正アクセス")
+        return res.status(400).json({
+            error: "message required"
+        })
+    }
 
-    posts.unshift(newPost);
+    let messages = []
+
+    const message = {
+        text,
+        createdAt: Date.now()
+    }
+
+    if(fs.existsSync(FILE)) {
+        messages = JSON.parse(
+            fs.readFileSync(FILE, "utf8")
+        )
+    }
+
+    messages.push(message)
 
     fs.writeFileSync(
         FILE,
-        JSON.stringify(posts, null, 2)
-    );
+        JSON.stringify(messages, null, 2)
+    )
 
-    // 手動取得実装済み
-    // 仮実装
-    io.emit("newPost", newPost);
+    io.emit("message", message)
 
-    res.json({ message: "OK" });
+    res.json({ success: true })
 })
 
 server.listen(port, () => {
