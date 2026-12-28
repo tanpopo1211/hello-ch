@@ -50,6 +50,10 @@ main {
     line-height: 100px;
     text-align: center;
     user-select: none;
+
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
 }
 
 .column .card {
@@ -76,4 +80,26 @@ main {
 
 .column {
     cursor: pointer;
+}
+
+.card-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    color: white;
+    font-size: 110px;
+    line-height: 100px;
+    text-align: center;
+}
+
+.card-symbol {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    /* font-size: 65px; */
+    font-size: 100px;
+    line-height: 100px;
+    text-align: center;
 }

@@ -8,7 +8,9 @@ import {
     moveWasteToTableau,
     moveToFoundation,
     moveFoundationToTableau,
-    checkWin
+    checkWin,
+    canAutoComplete,
+    autoMoveOneCard
 } from "./solitaire.js";
 
 const deck = shuffleDeck(createDeck());
@@ -22,6 +24,38 @@ const winMessage = document.getElementById("winMessage");
 
 let selectedCard = null;
 let gameFinished = false;
+let autoCompleting = false;
+
+function startAutoComplete() {
+    if (autoCompleting || gameFinished) return;
+    if (!canAutoComplete(game)) return;
+
+    autoCompleting = true;
+    selectedCard = null;
+
+    function step() {
+        if (checkWin(game)) {
+            autoCompleting = false;
+            render();
+            return;
+        }
+
+        const moved = autoMoveOneCard(game);
+
+        if (!moved) {
+            autoCompleting = false;
+            render();
+            return;
+        }
+
+        render();
+
+        setTimeout(step, 150);
+    }
+
+    step();
+}
+
 
 function updateGameStatus() {
     if(checkWin(game)) {
@@ -35,11 +69,20 @@ function createCardElement(card) {
     const element = document.createElement("div");
     element.classList.add("card");
 
+    // 背景用Unicode
+    const background = document.createElement("span");
+    background.classList.add("card-background");
+    background.textContent = "█";
+
+    // トランプ用Unicode
+    const symbol = document.createElement("span");
+    symbol.classList.add("card-symbol");
+
     if (!card.faceUp) {
-        element.textContent = "🂠";
+        symbol.textContent = "🂠";
         element.classList.add("back");
     } else {
-        element.textContent = card.unicode;
+        symbol.textContent = card.unicode;
 
         if (card.suit === "heart" || card.suit === "diamond") {
             element.classList.add("red");
@@ -47,6 +90,8 @@ function createCardElement(card) {
             element.classList.add("black");
         }
     }
+
+    element.append(background, symbol);
 
     return element;
 }
@@ -83,9 +128,16 @@ function render() {
         pile.classList.add("pile");
 
         if (foundation.length > 0) {
-            pile.appendChild(
-                createCardElement(foundation.at(-1))
-            );
+            const element = createCardElement(foundation.at(-1));
+
+            if(
+                selectedCard?.type === "foundation" &&
+                selectedCard.index === foundationIndex
+            ) {
+                element.classList.add("selected");
+            }
+
+            pile.appendChild(element);
         }
 
         // 組札をクリックしたとき
@@ -215,6 +267,10 @@ function render() {
     });
 
     updateGameStatus();
+
+    if(!autoCompleting && !gameFinished) {
+        startAutoComplete();
+    }
 }
 
 stockElement.addEventListener("click", () => {

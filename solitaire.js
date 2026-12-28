@@ -244,3 +244,41 @@ export function checkWin(game) {
         foundation => foundation.length === 13
     );
 }
+
+// 自動完成を開始できるか
+export function canAutoComplete(game) {
+    return (
+        game.stock.length === 0 &&
+        game.waste.length === 0 &&
+        game.tableau.every(column =>
+            column.every(card => card.faceUp)
+        )
+    );
+}
+
+// 場札から組札へ1枚移動する
+export function autoMoveOneCard(game) {
+    for (let col = 0; col < 7; col++) {
+        const column = game.tableau[col];
+
+        if (column.length === 0) continue;
+
+        const cardIndex = column.length - 1;
+
+        for (let foundation = 0; foundation < 4; foundation++) {
+            const moved = moveToFoundation(
+                game,
+                {
+                    type: "tableau",
+                    col,
+                    index: cardIndex
+                },
+                foundation
+            );
+
+            if (moved) return true;
+        }
+    }
+
+    return false;
+}
